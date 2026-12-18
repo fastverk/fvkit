@@ -98,9 +98,9 @@ mod tests {
     #[test]
     fn extracts_path() {
         use super::path_of;
-        assert_eq!(path_of("https://gitlab.savvifi.com/api/v4/projects/137/x"), "/api/v4/projects/137/x");
-        assert_eq!(path_of("https://gitlab.savvifi.com"), "/");
-        assert_eq!(path_of("https://gitlab.savvifi.com/"), "/");
+        assert_eq!(path_of("https://gitlab.example.com/api/v4/projects/137/x"), "/api/v4/projects/137/x");
+        assert_eq!(path_of("https://gitlab.example.com"), "/");
+        assert_eq!(path_of("https://gitlab.example.com/"), "/");
         assert_eq!(path_of("https://host:443/a/b?q=1#f"), "/a/b");
         assert_eq!(path_of("host/p/q"), "/p/q");
     }

@@ -141,7 +141,7 @@ message ConnectProviderRequest {
   reserved "api_key";
 
   // Instance host for the provider preset, e.g. "github.com",
-  // "github.acme.com" (GitHub Enterprise), "gitlab.savvifi.com". Empty =
+  // "github.acme.com" (GitHub Enterprise), "gitlab.example.com". Empty =
   // the provider's default host. Lets the same provider be connected
   // one-by-one across hosted / enterprise / self-hosted instances.
   string host = 10;

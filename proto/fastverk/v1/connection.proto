@@ -98,9 +98,9 @@ message OAuthConfig {
 // One managed connection: which hosts it covers, what header to inject,
 // and where its secret lives in the keychain.
 message Connection {
-  // Stable slug, e.g. "github", "gitlab-savvifi", "buildbuddy".
+  // Stable slug, e.g. "github", "gitlab-example", "buildbuddy".
   string id = 1;
-  // Human label, e.g. "GitHub", "GitLab (savvifi)".
+  // Human label, e.g. "GitHub", "GitLab (example)".
   string display_name = 2;
   // Provider preset: "github" | "gitlab" | "buildbuddy" | "generic".
   string provider = 3;

@@ -320,12 +320,12 @@ pub fn default_registry() -> ConnectionRegistry {
 /// These are the fastverk org's OAuth Apps (Device Flow enabled). Public
 /// client ids — no secret — so shipping them is safe.
 const GITHUB_CLIENT_ID: &str = "Ov23lioy3u3aCHYDK8IJ";
-const GITLAB_CLIENT_ID: &str =
-    "ef3e11b3ac17b8df79facfcf4bcc94152b2343c1f221e1f3884ca1b62330eb35";
+/// No GitLab OAuth App is bundled: GitLab apps are registered per instance, so
+/// pass `--client-id` (or set it in the connection) for the instance you use.
+const GITLAB_CLIENT_ID: &str = "";
 
-/// The org's self-hosted GitLab instance — the default `gitlab` host (so
-/// `fv connect gitlab` is one-click for the org). Override with any host.
-const GITLAB_HOST: &str = "gitlab.savvifi.com";
+/// The default `gitlab` host. Override with any host (self-hosted included).
+const GITLAB_HOST: &str = "gitlab.com";
 
 /// fastverk identity (the `fastverk` provider): the shared Cognito user pool —
 /// region + hosted-UI domain label — and the bundled `fastverk-desktop` public
@@ -374,7 +374,7 @@ fn default_client_id(provider: &str, host: &str) -> &'static str {
 
 /// Stable connection id: the short provider name for its default host, the
 /// instance host otherwise (so multiple instances of one provider coexist
-/// — github.com vs github.acme.com vs gitlab.savvifi.com).
+/// — github.com vs github.acme.com vs gitlab.example.com).
 fn connection_id(provider: &str, host: &str) -> String {
     if host == default_host(provider) {
         provider.to_string()
@@ -518,26 +518,7 @@ fn canonical_env_var(id: &str) -> String {
 
 /// Ecosystem/compat env var aliases for a (provider, host), tried after the
 /// canonical var (first non-empty wins).
-fn env_aliases(provider: &str, host: &str) -> Vec<String> {
-    // Self-hosted savvi GitLab: the org's CI vars, in the precedence studio
-    // CI expects (AION_NPM_TOKEN highest), ahead of the generic name.
-    if host == "gitlab.savvifi.com" {
-        // FASTVERK_TOKEN_GITLAB_SAVVIFI_COM first: the org's CI + the infra/images
-        // bazelrc set this name explicitly. (The DEFAULT connection's id is
-        // `gitlab`, so its *canonical* var is FASTVERK_TOKEN_GITLAB — without this
-        // alias, the host-specific name silently does nothing and resolution falls
-        // through to AION_NPM_TOKEN; the cause of a real CI 401 hunt.) Then the
-        // ecosystem names, AION_NPM_TOKEN highest per studio CI precedence.
-        return [
-            "FASTVERK_TOKEN_GITLAB_SAVVIFI_COM",
-            "AION_NPM_TOKEN",
-            "GITLAB_SAVVIFI_TOKEN",
-            "GITLAB_TOKEN",
-        ]
-        .into_iter()
-        .map(String::from)
-        .collect();
-    }
+fn env_aliases(provider: &str, _host: &str) -> Vec<String> {
     match provider {
         "github" => vec!["GITHUB_TOKEN", "GH_TOKEN"],
         "gitlab" => vec!["GITLAB_TOKEN"],
@@ -682,7 +663,7 @@ mod tests {
         // Self-hosted GitLab default + an arbitrary instance.
         let gl = preset("gitlab", "", "").unwrap();
         assert_eq!(gl.id, "gitlab");
-        assert!(gl.host_patterns.iter().any(|h| h == "gitlab.savvifi.com"));
+        assert!(gl.host_patterns.iter().any(|h| h == "gitlab.com"));
         let gl2 = preset("gitlab", "gitlab.example.com", "x").unwrap();
         assert_eq!(gl2.id, "gitlab.example.com");
 
@@ -735,8 +716,8 @@ mod tests {
 
     /// Canonical env naming + the alias table + the default registry. This
     /// hermetically guards the property the old cred-helper env_fallback
-    /// test covered (savvi GitLab uses `Authorization: Bearer`, NOT
-    /// `Private-Token`, and accepts the org's `AION_NPM_TOKEN`) — without
+    /// test covered (GitLab uses `Authorization: Bearer`, NOT
+    /// `Private-Token`, and accepts `GITLAB_TOKEN`) — without
     /// reading any secret.
     #[test]
     fn env_refs_and_default_registry() {
@@ -760,17 +741,16 @@ mod tests {
         assert!(env.aliases.iter().any(|a| a == "GITHUB_TOKEN"));
         assert!(env.aliases.iter().any(|a| a == "GH_TOKEN"));
 
-        // savvi GitLab: Bearer, and AION_NPM_TOKEN / GITLAB_TOKEN accepted.
+        // GitLab: Bearer, and GITLAB_TOKEN accepted.
         let gl = preset("gitlab", "", "").unwrap();
         assert_eq!(gl.header, "Authorization");
         assert_eq!(gl.value_prefix, "Bearer ");
-        let aliases = env_aliases("gitlab", "gitlab.savvifi.com");
-        assert!(aliases.iter().any(|a| a == "AION_NPM_TOKEN"));
+        let aliases = env_aliases("gitlab", "gitlab.com");
         assert!(aliases.iter().any(|a| a == "GITLAB_TOKEN"));
 
-        // The default registry covers the savvi host (the CI fallback path).
+        // The default registry covers the default GitLab host (the CI fallback path).
         let def = default_registry();
-        let c = match_host(&def, "gitlab.savvifi.com").expect("savvi host in defaults");
+        let c = match_host(&def, "gitlab.com").expect("gitlab host in defaults");
         assert_eq!(c.value_prefix, "Bearer ");
         assert!(match_host(&def, "github.com").is_some());
     }
