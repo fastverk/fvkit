@@ -112,7 +112,7 @@ impl Bazel {
     /// `bazel canonicalize-flags` does NOT error on an undefined config (it's a
     /// false positive), so probe with a `build --nobuild` and look for bazel's
     /// definitive `is not defined in any .rc file`. This is what lets the runner
-    /// switch to explicit-remote mode for repos (e.g. the aion fleet) whose
+    /// switch to explicit-remote mode for repos (e.g. the gnomon fleet) whose
     /// minimal `.bazelrc` defines no RBE config — instead of fast-failing on
     /// `--config=rbe`.
     pub fn config_defined(&self, config: &str) -> bool {

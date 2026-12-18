@@ -1,5 +1,5 @@
 //! Request-URI host extraction, shared by `fvd`'s `GetCredentials` and
-//! the standalone cred-helper. Lifted from the aion universal credential
+//! the standalone cred-helper. Lifted from the gnomon universal credential
 //! helper (`infra/ci/cred_helper/cred_helper.rs`): a dependency-free,
 //! robust parse that handles `https://` / `grpcs://` / bare `host/path`,
 //! userinfo, ports, and IPv6 literals.

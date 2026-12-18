@@ -31,7 +31,7 @@ bazel_dep(name = "protobuf", version = "33.4")
 # extension hard-fails with "Only the root module can use the 'llvm' extension", so
 # rules_cc_host (which wraps exactly this) cannot work as a bazel_dep — only the
 # root module may declare it. LLVM 20.1.3 links libtinfo.so.6 (18.1.8's ubuntu-18.04
-# prebuilt needs the .so.5 shim); pinned to the combo proven in aion/graph.
+# prebuilt needs the .so.5 shim); pinned to the combo proven in gnomon/graph.
 bazel_dep(name = "toolchains_llvm", version = "1.8.0")
 
 llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
